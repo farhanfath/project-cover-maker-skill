@@ -13,9 +13,20 @@ Renderer-nya deterministik dan sengaja bodoh. Kualitas hasilnya ditentukan oleh 
 langkah yang hanya bisa kamu kerjakan: **memilih screenshot** (langkah 2) dan
 **memeriksa hasil render** (langkah 5). Jangan lewati keduanya.
 
+## Local editor and manual palette
+
+Run `npm install` then `npm start` inside the installed skill folder. Open the
+printed loopback URL. Screenshots stay on-device; nothing is stored across reloads.
+The editor accepts 1–6 PNG/JPEG screenshots and an optional PNG logo (8 MiB / 8M
+pixels each; combined 32 MiB / 24M pixels). Manual palette exposes `base`, `accent`,
+`ink`, `surfaceA`, and `surfaceB` as exact `#RRGGBB`. Reset returns to Auto.
+CLI manual palettes preserve valid CSS colors. Explicit layouts must be eligible;
+scale is 1 or 2 (default 2). Failed renders preserve existing PNGs. MIT and bundled
+font OFL notices ship inside generated HTML.
+
 ## Prasyarat
 
-Chrome / Chromium / Edge terpasang. Tidak ada dependency lain. Kalau tidak ada browser
+Chrome / Chromium / Edge terpasang. Node.js 22+ dan dependency lokal juga diperlukan: jalankan `npm install` di skill root sekali saat setup. Kalau tidak ada browser
 sama sekali, skill tetap menghasilkan halaman HTML self-contained yang bisa dibuka dan
 di-screenshot user secara manual — jangan pernah pulang dengan tangan kosong.
 

@@ -1,0 +1,1 @@
+{"name":"project-cover-maker","version":"1.0.0","private":true,"workspaces":["skills/project-cover-maker"],"engines":{"node":">=22"},"scripts":{"start":"node skills/project-cover-maker/scripts/editor.mjs","test":"node --test tests/*.test.mjs"}}

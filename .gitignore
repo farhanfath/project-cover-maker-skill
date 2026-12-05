@@ -6,3 +6,5 @@ render-*.html
 .DS_Store
 Thumbs.db
 cover-output-test/
+node_modules/
+test-results/

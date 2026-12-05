@@ -4,6 +4,7 @@
   var LAYOUTS = ['auto', 'split-right', 'split-left', 'diagonal', 'centered', 'scatter', 'duo', 'solo'];
   var DECORS  = ['auto', 'brush', 'blob', 'dots', 'grid', 'none'];
   var MANUAL_KEYS = ['base', 'accent', 'ink', 'surfaceA', 'surfaceB'];
+  var ELIGIBILITY = { solo: 1, duo: 2, 'split-right': 2, 'split-left': 2, centered: 3, diagonal: 3, scatter: 5 };
 
   function fail(msg) { throw new Error(msg); }
 
@@ -56,6 +57,7 @@
     if (LAYOUTS.indexOf(layout) === -1) {
       fail('cover.json: "layout" must be one of ' + LAYOUTS.join(', ') + ', got "' + layout + '"');
     }
+    if (ELIGIBILITY[layout] > screens.length) fail('cover.json: layout "' + layout + '" needs at least ' + ELIGIBILITY[layout] + ' screens');
 
     var decor = input.decor || 'auto';
     if (DECORS.indexOf(decor) === -1) {
@@ -71,11 +73,13 @@
         if (typeof palette[k] !== 'string' || !palette[k]) {
           fail('cover.json: "palette.' + k + '" is required when palette.mode is "manual"');
         }
+        if (global.CSS && !global.CSS.supports('color', palette[k])) fail('cover.json: "palette.' + k + '" must be a valid CSS color');
       });
     }
 
     var output = input.output || {};
-    var scale = output.scale === 1 ? 1 : 2;
+    var scale = output.scale === undefined ? 2 : Number(output.scale);
+    if (scale !== 1 && scale !== 2) fail('cover.json: "output.scale" must be 1 or 2');
     var dir = typeof output.dir === 'string' && output.dir ? output.dir : 'cover-output';
 
     return {
@@ -93,5 +97,5 @@
     };
   }
 
-  NS.validate = { validate: validate, LAYOUTS: LAYOUTS, DECORS: DECORS };
+  NS.validate = { validate: validate, LAYOUTS: LAYOUTS, DECORS: DECORS, ELIGIBILITY: ELIGIBILITY };
 })(window);

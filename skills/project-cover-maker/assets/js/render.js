@@ -65,7 +65,7 @@
   function loadImage(src) {
     return new Promise(function (resolve, reject) {
       var img = new Image();
-      img.onload = function () { resolve(img); };
+      img.onload = function () { img.decode().then(function () { resolve(img); }, reject); };
       img.onerror = function () { reject(new Error('image failed to load')); };
       img.src = src;
     });
@@ -130,6 +130,8 @@
 
       var v = NS.validate.validate(raw);
       var data = v.data;
+      layout = layout || (data.layout === 'auto' ? NS.layout.autoLayout(data) : data.layout);
+      if (NS.layout.eligible(data.screens.length).indexOf(layout) === -1) throw new Error('layout is not eligible: ' + layout);
 
       var stageRoot = document.getElementById('stage');
       var canvas = el('div', 'canvas layout-' + layout, stageRoot);
@@ -188,7 +190,6 @@
         }
         if (data.meta) el('div', 'copy__meta', copy).textContent = data.meta;
 
-        fitWordmark(name, 150, copy.clientWidth);
 
         var logoStep = Promise.resolve();
         if (logoSlot) {
@@ -197,13 +198,16 @@
             logoSlot.appendChild(logoImg);
             logoImg.style.maxHeight = '96px';
             logoImg.style.display = 'block';
-          }).catch(function (e) {
-            logoSlot.parentNode.removeChild(logoSlot);
-            console.log('WARN project.logo failed to load: ' + ((e && e.message) || e));
           });
         }
 
         return logoStep.then(function () {
+          return Promise.all([document.fonts.ready].concat(Array.from(canvas.querySelectorAll('img')).map(function (img, i) {
+            return img.decode().catch(function () { throw new Error('image ' + (i + 1) + ' failed to decode; replace the broken asset'); });
+          })));
+        }).then(function () {
+          fitWordmark(name, 150, copy.clientWidth);
+          NS.render.lastPalette = pal;
           document.documentElement.setAttribute('data-ready', '1');
         });
       }));
