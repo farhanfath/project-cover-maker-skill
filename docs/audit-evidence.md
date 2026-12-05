@@ -74,3 +74,18 @@ that document is opened in a browser. Network access is unnecessary after setup,
 but the local loopback server must remain running. Windows Chrome on this machine
 was slower than the installed Chromium headless shell; final browser tests use the
 explicit `COVER_BROWSER` executable and CI uses installed Playwright Chromium.
+
+## Creative Director corrections
+
+The first review correctly found that the debounce could leave Download enabled
+before the iframe showed an edit, and that the two Split diagrams were reversed.
+Download now disables synchronously on every edit and becomes available only when
+the exact latest revision inside the iframe reports ready. Stale server responses
+and iframe readiness cannot enable an older revision. The browser regression
+clicks during debounce (no export request), changes text with an older render in
+flight, verifies the settled iframe text, and exports after readiness. It passes
+locally. The regenerated desktop, 390px, and 3200×1800 PNG fixtures all use the
+same settled **Field Notes** revision. Split right now depicts copy on the right;
+Split left depicts copy on the left. Auto uses a neutral arrow. The README layout
+labels now match the renderer as well. These corrections also remove the upload
+readiness race observed in the first PR workflow run.

@@ -39,7 +39,7 @@ lives in memory only: refreshing the page loses it. Nothing is stored in a draft
 sent to an external service. Keep the local server running while you edit/export.
 
 The preview uses a fixed logical 1600×900 canvas. Download creates one 3200×1800 PNG
-from the revision at click; later edits do not change that download. Errors explain
+from the revision at click; later edits do not change that download. Download stays disabled immediately after any edit until the iframe has decoded and displayed that exact latest revision. Errors explain
 what to fix; click Download again to retry. Some layouts deliberately crop/overlap
 phones, and layouts with fewer slots hide later screenshots. Inspect full-size and
 thumbnail output before using it.

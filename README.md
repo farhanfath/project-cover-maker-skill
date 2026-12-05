@@ -124,8 +124,8 @@ Seven archetypes, picked automatically from how many screens you have:
 |---|---|---|
 | `solo` | 1 | One big tilted phone, large type |
 | `duo` | 2 | A pair, side by side |
-| `split-right` | 2 | Copy left, phones right — the default |
-| `split-left` | 2 | Mirrored; suits long names and taglines |
+| `split-right` | 2 | Copy right, phones left — the default |
+| `split-left` | 2 | Copy left, phones right; suits long names and taglines |
 | `centered` | 3 | Symmetric, logo-forward |
 | `diagonal` | 3 | Angled cascade — opt-in, not automatic |
 | `scatter` | 5 | Loose spread for screenshot-rich apps |

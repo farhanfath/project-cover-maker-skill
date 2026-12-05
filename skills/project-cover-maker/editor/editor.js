@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const keys = ['base','accent','ink','surfaceA','surfaceB'];
 const cssKeys = ['--base','--accent','--ink','--surface-a','--surface-b'];
-let screens=[], logo=null, layout='auto', palette={mode:'auto'}, revision=0, timer, rendering=false, exporting=false, pending=false;
+let screens=[], logo=null, layout='auto', palette={mode:'auto'}, revision=0, readyRevision=-1, timer, rendering=false, exporting=false, pending=false;
 let currentColors={base:'#244c39',accent:'#658a56',ink:'#253c31',surfaceA:'#edf4e8',surfaceB:'#dbe8d1'};
 function text(tag, content, parent) { const el=document.createElement(tag);el.textContent=content;if(parent)parent.append(el);return el; }
 function button(label, title, action, parent) { const b=text('button',label,parent);b.type='button';b.setAttribute('aria-label',title);b.addEventListener('click',action);return b; }
@@ -13,7 +13,7 @@ function valid() {
   if (!screens.length) return false;
   try { config();if(palette.mode==='manual' && keys.some(k=>!/^#[0-9a-f]{6}$/i.test(palette[k]))) return false;return true; } catch {return false;}
 }
-function updateDownload() { $('download').disabled=!valid()||rendering||exporting; }
+function updateDownload() { $('download').disabled=!valid()||rendering||exporting||readyRevision!==revision; }
 function changed() { revision++;pending=true;clearTimeout(timer);updateDownload();timer=setTimeout(refresh,300); }
 function resize() { $('preview').style.transform='scale('+($('preview-box').clientWidth/1600)+')'; }
 new ResizeObserver(resize).observe($('preview-box'));
@@ -38,7 +38,8 @@ function showLayouts() {
   ['auto','solo','centered','split-right','split-left','duo','diagonal','scatter'].filter(l=>l==='auto'||eligible.includes(l)).forEach(l=>{
     const label=text('label','',$('layout-options'));
     const thumb=text('span','',label);thumb.className='layout-thumb thumb-'+l;thumb.setAttribute('aria-hidden','true');
-    const n=l==='solo'?1:l==='duo'?2:3;for(let i=0;i<n;i++)text('i','',thumb);
+    if(l==='auto')thumb.textContent='↗';
+    else {const n=l==='solo'?1:l==='duo'?2:3;for(let i=0;i<n;i++)text('i','',thumb);}
     const radio=document.createElement('input');radio.type='radio';radio.name='layout';radio.value=l;radio.checked=l===layout;radio.addEventListener('change',()=>{layout=l;changed();});label.append(radio,document.createTextNode(names[l]));
   });
 }
@@ -81,6 +82,22 @@ function colorFields() {
   });
 }
 $('reset-palette').addEventListener('click',()=>{palette={mode:'auto'};colorFields();changed();});
+function waitForPreview(version) {
+  return new Promise((resolve,reject)=>{
+    const deadline=Date.now()+20000;
+    function check() {
+      if(version!==revision)return resolve(false);
+      const doc=$('preview').contentDocument;
+      if(doc?.documentElement.dataset.editorRevision===String(version)) {
+        if(doc.documentElement.dataset.ready==='error')return reject(new Error('Preview failed to decode; edit a field to retry'));
+        if(doc.documentElement.dataset.ready==='1')return resolve(true);
+      }
+      if(Date.now()>deadline)return reject(new Error('Preview did not become ready within 20 seconds; edit a field to retry'));
+      setTimeout(check,50);
+    }
+    check();
+  });
+}
 async function refresh() {
   if(rendering||exporting)return;
   pending=false;
@@ -90,7 +107,9 @@ async function refresh() {
   try {
     const response=await fetch('/api/preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const result=await response.json();if(!response.ok)throw new Error(result.error);
     if(version!==revision)return;
-    $('preview').srcdoc=result.html;$('preview').hidden=false;$('empty').hidden=true;resize();
+    $('preview').srcdoc=result.html.replace('<html>','<html data-editor-revision="'+version+'">');$('preview').hidden=false;$('empty').hidden=true;resize();
+    if(!await waitForPreview(version))return;
+    readyRevision=version;
     $('preview-state').textContent='Live preview · '+names[result.layout]+' · 1600 × 900 logical canvas';
     $('warnings').replaceChildren();result.warnings.forEach(w=>text('li',w,$('warnings')));
     $('palette-state').textContent=palette.mode==='manual'?'Manual palette':result.palette.fallback?'Auto · fallback blue (no dominant brand hue)':'Auto · from your hero screenshot';
@@ -100,6 +119,7 @@ async function refresh() {
   finally{rendering=false;updateDownload();if(pending||version!==revision)refresh();}
 }
 $('download').addEventListener('click',async()=>{
+  if(readyRevision!==revision)return;
   let data;try{data=JSON.parse(JSON.stringify(config()));}catch(error){$('export-status').textContent=error.message;return;}
   exporting=true;updateDownload();$('export-status').textContent='Preparing your 3200 × 1800 PNG…';
   try{const response=await fetch('/api/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!response.ok)throw new Error((await response.json()).error);const url=URL.createObjectURL(await response.blob());const a=document.createElement('a');a.href=url;a.download='project-cover.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);$('export-status').textContent='PNG downloaded from the revision you selected.';}
