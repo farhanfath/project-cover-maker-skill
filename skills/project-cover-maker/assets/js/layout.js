@@ -1,15 +1,7 @@
 (function (global) {
   var NS = global.CoverMaker = global.CoverMaker || {};
 
-  var ELIGIBILITY = {
-    'solo': 1,
-    'duo': 2,
-    'split-right': 2,
-    'split-left': 2,
-    'centered': 3,
-    'diagonal': 3,
-    'scatter': 5
-  };
+  var ELIGIBILITY = NS.validate.ELIGIBILITY;
 
   // Urutan pengisian render set setelah pilihan auto.
   var PRIORITY = ['split-right', 'split-left', 'diagonal', 'centered', 'scatter', 'duo', 'solo'];

@@ -7,10 +7,15 @@ derives a colour palette from the screenshots themselves, and renders up to four
 **3200×1800 PNG** covers — phone mockups, project name, tagline, the lot.
 
 Works with Claude Code, Codex, Cursor, OpenCode, and anything else that reads a skills
-directory. No design tool, no API key, no build step, no dependencies — all it needs is a
-Chromium-based browser already on your machine.
+directory. No design tool, no API key, no build step — it uses Node.js 22+ and a Chromium-based browser on your machine.
 
 ---
+
+## Local editor
+
+Run `npm ci` then `npm start`, and open the printed loopback URL. Upload screenshots,
+edit copy, choose a layout and palette, and download one PNG. Everything stays on
+your device. See [local setup, limits, manual palette, and CLI compatibility](docs/local-editor.md).
 
 ## What it makes
 
@@ -72,7 +77,7 @@ the easier path.
 
 ## Requirements
 
-Chrome, Chromium, or Edge installed. Nothing else.
+Node.js 22+ and Chrome, Chromium, or Edge installed. Run `npm ci` in this repo first; for an installed skill, run `npm install` in its own folder.
 
 Without a browser the skill still emits self-contained HTML pages you can open and
 screenshot yourself, so it never leaves you empty-handed.
@@ -119,8 +124,8 @@ Seven archetypes, picked automatically from how many screens you have:
 |---|---|---|
 | `solo` | 1 | One big tilted phone, large type |
 | `duo` | 2 | A pair, side by side |
-| `split-right` | 2 | Copy left, phones right — the default |
-| `split-left` | 2 | Mirrored; suits long names and taglines |
+| `split-right` | 2 | Copy right, phones left — the default |
+| `split-left` | 2 | Copy left, phones right; suits long names and taglines |
 | `centered` | 3 | Symmetric, logo-forward |
 | `diagonal` | 3 | Angled cascade — opt-in, not automatic |
 | `scatter` | 5 | Loose spread for screenshot-rich apps |

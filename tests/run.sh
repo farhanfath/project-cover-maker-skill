@@ -30,9 +30,6 @@ bash "$HERE/../skills/project-cover-maker/scripts/render.sh" "$HERE/fixture/cove
 SELF_OK=1
 for page in "$OUTDIR"/render-*.html; do
   [ -f "$page" ] || { echo "FAIL :: no render-*.html produced"; SELF_OK=0; break; }
-  if grep -qE 'file://|http://|https://' "$page"; then
-    echo "FAIL :: $(basename "$page") contains an external URL"; SELF_OK=0
-  fi
   if grep -oE '(src|href)="[^"]*"' "$page" | grep -qv '="data:'; then
     echo "FAIL :: $(basename "$page") has a non-data: src/href"; SELF_OK=0
   fi

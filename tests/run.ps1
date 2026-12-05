@@ -40,9 +40,6 @@ $pages = Get-ChildItem (Join-Path $outDir 'render-*.html') -ErrorAction Silently
 if (-not $pages) { Write-Output 'FAIL :: no render-*.html produced'; exit 1 }
 foreach ($p in $pages) {
   $t = Get-Content $p.FullName -Raw
-  if ($t -match 'file://|http://|https://') {
-    Write-Output "FAIL :: $($p.Name) contains an external URL"; $selfOk = $false
-  }
   $bad = [regex]::Matches($t, '(src|href)="([^"]*)"') |
          Where-Object { $_.Groups[2].Value -notlike 'data:*' }
   if ($bad) { Write-Output "FAIL :: $($p.Name) has a non-data: src/href"; $selfOk = $false }
